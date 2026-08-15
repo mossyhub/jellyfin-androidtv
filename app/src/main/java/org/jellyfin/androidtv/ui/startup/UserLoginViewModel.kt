@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -50,6 +51,8 @@ class UserLoginViewModel(
 	val server = _server.asStateFlow()
 
 	private val quickConnectApi = jellyfin.createApi()
+	private var loginJob: Job? = null
+	private var quickConnectJob: Job? = null
 	private var quickConnectSecret: String? = null
 	private val _quickConnectState = MutableStateFlow<QuickConnectState>(UnknownQuickConnectState)
 	val quickConnectState = _quickConnectState.asStateFlow()
@@ -58,10 +61,21 @@ class UserLoginViewModel(
 
 	fun login(username: String, password: String) {
 		val server = server.value ?: return
+		loginJob?.cancel()
 		_loginState.value = AuthenticatingState
-		authenticationRepository.authenticate(server, CredentialAuthenticateMethod(username, password)).onEach {
+		loginJob = authenticationRepository.authenticate(server, CredentialAuthenticateMethod(username, password)).onEach {
 			_loginState.value = it
 		}.launchIn(viewModelScope)
+	}
+
+	fun cancelAuthentication() {
+		loginJob?.cancel()
+		loginJob = null
+		quickConnectJob?.cancel()
+		quickConnectJob = null
+		quickConnectSecret = null
+		_loginState.value = null
+		_quickConnectState.value = UnknownQuickConnectState
 	}
 
 	fun clearLoginState() {
@@ -98,7 +112,8 @@ class UserLoginViewModel(
 		}
 
 		// Update every 5 seconds until QuickConnect is inactive or the view model is cancelled
-		viewModelScope.launch {
+		quickConnectJob?.cancel()
+		quickConnectJob = viewModelScope.launch {
 			while (isActive) {
 				delay(5.seconds)
 				if (!updateQuickConnectState()) break

@@ -22,7 +22,7 @@ interface ServerUserRepository {
 	fun getStoredServerUsers(server: Server): List<PrivateUser>
 	suspend fun getPublicServerUsers(server: Server): List<PublicUser>
 
-	fun deleteStoredUser(user: PrivateUser)
+	fun deleteStoredUser(user: PrivateUser): Boolean
 }
 
 class ServerUserRepositoryImpl(
@@ -60,8 +60,8 @@ class ServerUserRepositoryImpl(
 		}
 	}
 
-	override fun deleteStoredUser(user: PrivateUser) {
+	override fun deleteStoredUser(user: PrivateUser): Boolean {
 		// Remove user info from store
-		authenticationStore.removeUser(user.serverId, user.id)
+		return authenticationStore.removeUser(user.serverId, user.id)
 	}
 }

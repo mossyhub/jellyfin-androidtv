@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jellyfin.androidtv.R
+import org.jellyfin.androidtv.auth.profilelock.ProfileLockStore
 import org.jellyfin.androidtv.auth.repository.AuthenticationRepository
 import org.jellyfin.androidtv.auth.repository.ServerRepository
 import org.jellyfin.androidtv.auth.repository.ServerUserRepository
@@ -45,6 +46,7 @@ fun SettingsAuthenticationServerScreen(serverId: UUID) {
 	val serverRepository = koinInject<ServerRepository>()
 	val serverUserRepository = koinInject<ServerUserRepository>()
 	val authenticationRepository = koinInject<AuthenticationRepository>()
+	val profileLockStore = koinInject<ProfileLockStore>()
 
 	LaunchedEffect(serverRepository) { serverRepository.loadStoredServers() }
 
@@ -53,6 +55,9 @@ fun SettingsAuthenticationServerScreen(serverId: UUID) {
 	}.collectAsState(null)
 
 	val users = remember(server) { server?.let(serverUserRepository::getStoredServerUsers) }
+	val hasLockedProfile = users?.any { user ->
+		profileLockStore.hasLock(serverId.toString(), user.id.toString())
+	} == true
 
 	SettingsColumn {
 		item {
@@ -104,21 +109,23 @@ fun SettingsAuthenticationServerScreen(serverId: UUID) {
 			}
 		}
 
-		item { ListSection(headingContent = { Text(stringResource(R.string.lbl_server)) }) }
+		if (!hasLockedProfile) {
+			item { ListSection(headingContent = { Text(stringResource(R.string.lbl_server)) }) }
 
-		item {
-			ListButton(
-				leadingContent = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
-				headingContent = { Text(stringResource(R.string.lbl_remove_server)) },
-				captionContent = { Text(stringResource(R.string.lbl_remove_users)) },
-				onClick = {
-					lifecycleScope.launch {
-						serverRepository.deleteServer(server?.id ?: serverId)
-						router.back()
-					}
-				},
-				modifier = Modifier.focusKey("remove_server")
-			)
+			item {
+				ListButton(
+					leadingContent = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
+					headingContent = { Text(stringResource(R.string.lbl_remove_server)) },
+					captionContent = { Text(stringResource(R.string.lbl_remove_users)) },
+					onClick = {
+						lifecycleScope.launch {
+							serverRepository.deleteServer(server?.id ?: serverId)
+							router.back()
+						}
+					},
+					modifier = Modifier.focusKey("remove_server")
+				)
+			}
 		}
 	}
 }

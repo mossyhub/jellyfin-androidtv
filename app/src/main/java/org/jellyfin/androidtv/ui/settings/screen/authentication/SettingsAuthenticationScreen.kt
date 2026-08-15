@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import org.jellyfin.androidtv.R
+import org.jellyfin.androidtv.auth.profilelock.ProfileLockPreferences
 import org.jellyfin.androidtv.auth.repository.ServerRepository
 import org.jellyfin.androidtv.auth.repository.ServerUserRepository
 import org.jellyfin.androidtv.auth.store.AuthenticationPreferences
@@ -34,6 +35,7 @@ fun SettingsAuthenticationScreen(launchedFromLogin: Boolean = false) {
 	val serverRepository = koinInject<ServerRepository>()
 	val serverUserRepository = koinInject<ServerUserRepository>()
 	val authenticationPreferences = koinInject<AuthenticationPreferences>()
+	val profileLockPreferences = koinInject<ProfileLockPreferences>()
 
 	LaunchedEffect(serverRepository) { serverRepository.loadStoredServers() }
 
@@ -112,6 +114,49 @@ fun SettingsAuthenticationScreen(launchedFromLogin: Boolean = false) {
 		// Disallow changing the "always authenticate" option from the login screen
 		// because that could allow a kid to disable the function to access a parent's account
 		if (!launchedFromLogin) {
+			item { ListSection(headingContent = { Text(stringResource(R.string.profile_lock_settings)) }) }
+
+			item {
+				var selectOnStartup by rememberPreference(profileLockPreferences, ProfileLockPreferences.selectProfileOnStartup)
+				ListButton(
+					headingContent = { Text(stringResource(R.string.select_profile_on_startup)) },
+					trailingContent = { Checkbox(checked = selectOnStartup) },
+					captionContent = { Text(stringResource(R.string.select_profile_on_startup_description)) },
+					onClick = { selectOnStartup = !selectOnStartup },
+					modifier = Modifier.focusKey("select_profile_on_startup")
+				)
+			}
+
+			item {
+				var selectWhenLeft by rememberPreference(profileLockPreferences, ProfileLockPreferences.selectProfileWhenAppIsLeft)
+				ListButton(
+					headingContent = { Text(stringResource(R.string.select_profile_when_app_is_left)) },
+					trailingContent = { Checkbox(checked = selectWhenLeft) },
+					captionContent = { Text(stringResource(R.string.select_profile_when_app_is_left_description)) },
+					onClick = { selectWhenLeft = !selectWhenLeft },
+					modifier = Modifier.focusKey("select_profile_when_app_is_left")
+				)
+			}
+
+			item {
+				var timeoutMinutes by rememberPreference(profileLockPreferences, ProfileLockPreferences.backgroundTimeoutMinutes)
+				val timeoutValues = listOf(0, 5, 15, 30, 60)
+				ListButton(
+					headingContent = { Text(stringResource(R.string.profile_background_timeout)) },
+					captionContent = {
+						Text(
+							if (timeoutMinutes == 0) stringResource(R.string.profile_background_timeout_off)
+							else stringResource(R.string.profile_background_timeout_minutes, timeoutMinutes)
+						)
+					},
+					onClick = {
+						val index = timeoutValues.indexOf(timeoutMinutes).takeIf { it >= 0 } ?: 0
+						timeoutMinutes = timeoutValues[(index + 1) % timeoutValues.size]
+					},
+					modifier = Modifier.focusKey("profile_background_timeout")
+				)
+			}
+
 			item { ListSection(headingContent = { Text(stringResource(R.string.advanced_settings)) }) }
 
 			item {

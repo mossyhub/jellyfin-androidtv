@@ -97,6 +97,11 @@ class UserLoginFragment : Fragment() {
 		_binding = null
 	}
 
+	override fun onStop() {
+		userLoginViewModel.cancelAuthentication()
+		super.onStop()
+	}
+
 	private inline fun <reified T : Fragment> setLoginMethod() {
 		val currentFragment = childFragmentManager.findFragmentByTag(TAG_LOGIN_METHOD)
 		if (currentFragment is T) return

@@ -79,11 +79,6 @@ class SelectServerFragment : Fragment() {
 						)
 						addToBackStack(null)
 					}
-			},
-			serverPopupBuilder = { server ->
-				item(getString(R.string.lbl_remove)) {
-					startupViewModel.deleteServer(server.id)
-				}
 			}
 		)
 		binding.storedServers.setHasFixedSize(true)

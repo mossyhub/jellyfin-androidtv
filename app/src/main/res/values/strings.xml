@@ -1,7 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="app_name_release" translatable="false" tools:ignore="UnusedResources">Jellyfin</string>
-    <string name="app_name_debug" translatable="false" tools:ignore="UnusedResources">Jellyfin Debug</string>
+    <string name="app_name_release" translatable="false" tools:ignore="UnusedResources">Mossyfin</string>
+    <string name="app_name_debug" translatable="false" tools:ignore="UnusedResources">Mossyfin TV Debug</string>
+    <string name="profile_lock_settings">Profile protection</string>
+    <string name="select_profile_on_startup">Select a profile when Mossyfin starts</string>
+    <string name="select_profile_on_startup_description">Cold starts open the profile picker instead of using the last profile.</string>
+    <string name="select_profile_when_app_is_left">Select a profile after leaving Mossyfin</string>
+    <string name="select_profile_when_app_is_left_description">Returning from the Android home screen opens the profile picker.</string>
+    <string name="profile_background_timeout">Background profile timeout</string>
+    <string name="profile_background_timeout_off">Off</string>
+    <string name="profile_background_timeout_minutes">%1$d minutes</string>
+    <string name="profile_background_timeout_description">Only counts while Mossyfin is in the background. Playback and active use never trigger it.</string>
+    <string name="directional_lock_set">Set directional lock</string>
+    <string name="directional_lock_change">Change directional lock</string>
+    <string name="directional_lock_remove">Remove directional lock</string>
+    <string name="directional_lock_description">A six-direction remote sequence stored only on this TV.</string>
+    <string name="directional_lock_enter_title">Enter profile lock</string>
+    <string name="directional_lock_enter_message">Use the directional pad to enter the six-direction sequence. Nothing you press is shown on screen.</string>
+    <string name="directional_lock_create_title">Create profile lock</string>
+    <string name="directional_lock_create_message">Enter six directional-pad presses. Nothing you press is shown on screen.</string>
+    <string name="directional_lock_repeat_title">Repeat profile lock</string>
+    <string name="directional_lock_repeat_message">Enter the same six directions again. Nothing you press is shown on screen.</string>
+    <string name="directional_lock_incorrect">That sequence was not correct. Try again.</string>
+    <string name="directional_lock_cooldown">Too many incorrect attempts. Wait 30 seconds before trying again.</string>
+    <string name="directional_lock_mismatch">The sequences did not match. Enter a new six-direction sequence.</string>
     <string name="video_error_unknown_error">Failed to load video</string>
     <string name="loading">Loading…</string>
     <string name="btn_cancel">Cancel</string>
