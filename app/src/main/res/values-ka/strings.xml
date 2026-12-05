@@ -158,7 +158,7 @@
     <string name="indicator_subtitles">CC</string>
     <string name="indicator_subtitles_hearing_impaired">SDH</string>
     <string name="dts_x">DTS:X</string>
-    <string name="dts_hd">DTS:HD</string>
+    <string name="dts_hd">DTS-HD</string>
     <string name="dca">DTS</string>
     <string name="ac3">DD</string>
     <string name="eac3">DD+</string>
@@ -560,4 +560,8 @@
     <string name="msg_playback_incompatible">ამ ვიდეოფორმატის დაკვრა შეუძლებელია</string>
     <string name="msg_cannot_play">ამ ელემენტის დაკვრა შეუძლებელია</string>
     <string name="lbl_similar_items_library">მსგავსი ელემენტები თქვენს ბიბლიოთეკაში</string>
+    <plurals name="days">
+        <item quantity="one">%1$s დღე</item>
+        <item quantity="other">%1$s დღე</item>
+    </plurals>
 </resources>

@@ -8,7 +8,6 @@ import org.jellyfin.androidtv.util.apiclient.parentImages
 import org.jellyfin.androidtv.util.apiclient.seriesPrimaryImage
 import org.jellyfin.androidtv.util.apiclient.seriesThumbImage
 import org.jellyfin.androidtv.util.getTimeFormatter
-import org.jellyfin.androidtv.util.locale
 import org.jellyfin.androidtv.util.sdk.getFullName
 import org.jellyfin.androidtv.util.sdk.getSubName
 import org.jellyfin.sdk.model.api.BaseItemDto
@@ -23,6 +22,7 @@ open class BaseItemDtoBaseRowItem @JvmOverloads constructor(
 	staticHeight: Boolean = false,
 	selectAction: BaseRowItemSelectAction = BaseRowItemSelectAction.ShowDetails,
 	val preferSeriesPoster: Boolean = false,
+	private val showParentTitle: Boolean = false,
 ) : BaseRowItem(
 	baseRowType = when (item.type) {
 		BaseItemKind.TV_CHANNEL,
@@ -43,6 +43,7 @@ open class BaseItemDtoBaseRowItem @JvmOverloads constructor(
 	override val showCardInfoOverlay
 		get() = when (baseItem?.type) {
 			BaseItemKind.FOLDER,
+			BaseItemKind.CHANNEL_FOLDER_ITEM,
 			BaseItemKind.PHOTO_ALBUM,
 			BaseItemKind.USER_VIEW,
 			BaseItemKind.COLLECTION_FOLDER,
@@ -61,10 +62,13 @@ open class BaseItemDtoBaseRowItem @JvmOverloads constructor(
 	override val isPlayed get() = baseItem?.userData?.played == true
 
 	override fun getCardName(context: Context) = when {
+		showParentTitle && baseItem?.type == BaseItemKind.SEASON && !baseItem.seriesName.isNullOrBlank() -> baseItem.seriesName
+
 		baseItem?.type == BaseItemKind.AUDIO && baseItem.artists != null -> baseItem.artists?.joinToString(", ")
 		baseItem?.type == BaseItemKind.AUDIO && baseItem.albumArtists != null -> baseItem.albumArtists?.joinToString(", ")
 		baseItem?.type == BaseItemKind.AUDIO && baseItem.albumArtist != null -> baseItem.albumArtist
 		baseItem?.type == BaseItemKind.AUDIO && baseItem.album != null -> baseItem.album
+
 		else -> baseItem?.getFullName(context)
 	}
 
@@ -88,7 +92,7 @@ open class BaseItemDtoBaseRowItem @JvmOverloads constructor(
 			).joinToString(" - ")
 
 			val timestamp = buildString {
-				append(DateTimeFormatter.ofPattern("d MMM", context.locale).format(baseItem.startDate))
+				append(DateTimeFormatter.ofPattern("d MMM", context.resources.configuration.locales[0]).format(baseItem.startDate))
 				append(" ")
 				append(context.getTimeFormatter().format(baseItem.startDate))
 				append(" - ")
@@ -97,6 +101,9 @@ open class BaseItemDtoBaseRowItem @JvmOverloads constructor(
 
 			"$title $timestamp"
 		}
+
+		BaseItemKind.SEASON if showParentTitle && !baseItem.seriesName.isNullOrBlank() -> baseItem.name
+		BaseItemKind.SEASON -> baseItem.getSubName(context)
 
 		else -> baseItem?.getSubName(context)
 	}
@@ -111,6 +118,10 @@ open class BaseItemDtoBaseRowItem @JvmOverloads constructor(
 
 			baseItem?.type == BaseItemKind.SEASON -> baseItem.itemImages[ImageType.PRIMARY]
 				?: baseItem.seriesPrimaryImage
+
+			baseItem?.type == BaseItemKind.USER_VIEW -> baseItem.itemImages[ImageType.PRIMARY]
+				?: baseItem.parentImages[ImageType.PRIMARY]
+
 			baseItem?.type == BaseItemKind.PROGRAM -> baseItem.itemImages[ImageType.THUMB]
 			baseItem?.type == BaseItemKind.AUDIO -> baseItem.albumPrimaryImage
 			else -> null

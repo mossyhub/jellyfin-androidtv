@@ -7,6 +7,7 @@ import android.util.Range
 import android.view.Display
 import android.view.Surface
 import androidx.core.content.ContextCompat
+import androidx.media3.common.MimeTypes
 import kotlinx.serialization.json.Json
 import org.jellyfin.androidtv.BuildConfig
 import org.jellyfin.androidtv.constant.Codec
@@ -18,6 +19,7 @@ import org.jellyfin.androidtv.util.appendItem
 import org.jellyfin.androidtv.util.appendSection
 import org.jellyfin.androidtv.util.appendValue
 import org.jellyfin.androidtv.util.buildMarkdown
+import org.jellyfin.androidtv.util.profile.codec.isPassthroughAudioAvailable
 import org.jellyfin.sdk.api.client.util.ApiSerializer
 import org.jellyfin.sdk.model.ServerVersion
 import kotlin.time.Duration.Companion.nanoseconds
@@ -164,6 +166,14 @@ fun createDeviceProfileReport(
 		}
 	}
 
+	appendDetails("Audio passthrough capabilities") {
+		appendLine("***AC3 (2.0)***: ${isPassthroughAudioAvailable(context, MimeTypes.AUDIO_AC3)}")
+		appendLine("***EAC3 (2.0)***: ${isPassthroughAudioAvailable(context, MimeTypes.AUDIO_E_AC3)}")
+		appendLine("***DTS (2.0)***: ${isPassthroughAudioAvailable(context, MimeTypes.AUDIO_DTS)}")
+		appendLine("***TrueHD (2.0)***: ${isPassthroughAudioAvailable(context, MimeTypes.AUDIO_TRUEHD)}")
+		appendLine()
+	}
+
 	appendDetails("Known media types") {
 		codecs
 			.flatMap { codec -> codec.supportedTypes.asIterable() }
@@ -242,20 +252,19 @@ fun createDeviceProfileReport(
 		if (AndroidVersion.isAtLeastO) appendItem("Any HDR") { appendValue(display.isHdr.toString()) }
 		if (AndroidVersion.isAtLeastO) appendItem("Wide color gamut") { appendValue(display.isWideColorGamut.toString()) }
 		if (AndroidVersion.isAtLeastQ) appendItem("Preferred wide color space") { appendValue(display.preferredWideGamutColorSpace.toString()) }
-		if (AndroidVersion.isAtLeastN) {
-			@Suppress("DEPRECATION")
-			val supportedHdrTypes = if (AndroidVersion.isAtLeastUpsideDownCake) display.mode.supportedHdrTypes.toList()
-			else display.hdrCapabilities?.supportedHdrTypes?.toList().orEmpty()
 
-			appendItem("HDR capabilities") {
-				appendLine()
-				appendLine("- ${HdrFormats.DOLBY_VISION.label}: ${supportedHdrTypes.contains(Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION)}")
-				appendLine("- ${HdrFormats.HDR10}: ${supportedHdrTypes.contains(Display.HdrCapabilities.HDR_TYPE_HDR10)}")
-				if (AndroidVersion.isAtLeastQ) {
-					appendLine("- ${HdrFormats.HDR10_PLUS.label}: ${supportedHdrTypes.contains(Display.HdrCapabilities.HDR_TYPE_HDR10_PLUS)}")
-				}
-				appendLine("- ${HdrFormats.HLG.label}: ${supportedHdrTypes.contains(Display.HdrCapabilities.HDR_TYPE_HLG)}")
+		@Suppress("DEPRECATION")
+		val supportedHdrTypes = if (AndroidVersion.isAtLeastUpsideDownCake) display.mode.supportedHdrTypes.toList()
+		else display.hdrCapabilities?.supportedHdrTypes?.toList().orEmpty()
+
+		appendItem("HDR capabilities") {
+			appendLine()
+			appendLine("- ${HdrFormats.DOLBY_VISION.label}: ${supportedHdrTypes.contains(Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION)}")
+			appendLine("- ${HdrFormats.HDR10}: ${supportedHdrTypes.contains(Display.HdrCapabilities.HDR_TYPE_HDR10)}")
+			if (AndroidVersion.isAtLeastQ) {
+				appendLine("- ${HdrFormats.HDR10_PLUS.label}: ${supportedHdrTypes.contains(Display.HdrCapabilities.HDR_TYPE_HDR10_PLUS)}")
 			}
+			appendLine("- ${HdrFormats.HLG.label}: ${supportedHdrTypes.contains(Display.HdrCapabilities.HDR_TYPE_HLG)}")
 		}
 
 		if (AndroidVersion.isAtLeastUpsideDownCake) appendItem("HDR/SDR ratio") {

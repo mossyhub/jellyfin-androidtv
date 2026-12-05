@@ -134,13 +134,13 @@ class DestinationFragmentView @JvmOverloads constructor(
 		// Create if there is no existing fragment
 		if (fragment == null) {
 			fragment = fragmentManager.fragmentFactory.instantiate(context.classLoader, entry.name.name).apply {
+				arguments = entry.arguments
 				setInitialSavedState(entry.savedState)
 			}
 			entry.fragment = fragment
+		} else if (!fragmentManager.isStateSaved) {
+			fragment.arguments = entry.arguments
 		}
-
-		// Update arguments
-		fragment.arguments = entry.arguments
 
 		transaction.apply {
 			// Set options
