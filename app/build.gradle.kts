@@ -7,7 +7,10 @@ plugins {
 
 android {
 	namespace = "org.jellyfin.androidtv"
-	compileSdk = libs.versions.android.compileSdk.get().toInt()
+
+	compileSdk {
+		fromVersionCatalog(libs.versions.android.compileSdk)
+	}
 	val mossyfinApplicationId = findProperty("app.applicationId")?.toString() ?: "com.blazelink.mossyfin.aaos"
 
 	defaultConfig {
